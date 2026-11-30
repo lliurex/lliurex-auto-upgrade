@@ -170,10 +170,14 @@ class LliurexAutoUpgrade:
 		self.auto_installed=[]
 
 		if not os.path.exists(self.cache_dir+"/archives/partial"):
-			os.makedirs(os.path.join(self.cache_dir,"archives/partial"),exist_ok=True)
+			os.makedirs(self.cache_dir+"/archives/partial",exist_ok=True)
+		
+		if not os.path.exists(self.cache_dir+"/lists"):
+			os.makedirs(self.cache_dir+"/lists",exist_ok=True)
 
 		apt_pkg.init_config()
 		apt_pkg.config.set("Dir::Etc::SourceList",self.source_list)
+		apt_pkg.config.set("Dir::State::lists",self.cache_dir+"/lists")
 		apt_pkg.config.set("Dir::Etc::SourceParts",self.usr_dir+"/sources/")
 		apt_pkg.config.set("Dir::Cache::archives",self.cache_dir+"/archives")
 		apt_pkg.init_system()
@@ -593,7 +597,7 @@ class LliurexAutoUpgrade:
 			return True
 		
 		if package in self.apt_cache:
-			if self.apt_cache[package].candidate.uri is not None and self.apt_cache[package].candidate.uri.startswith("http://lliurex.net/"):
+			if self.apt_cache[package].candidate.uri is not None and (self.apt_cache[package].candidate.uri.startswith("http://lliurex.net/") or self.apt_cache[package].candidate.uri.startswith("http://lliurex.gva.es/")):
 				return True
 				
 		return False
