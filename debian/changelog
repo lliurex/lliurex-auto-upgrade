@@ -1,3 +1,10 @@
+lliurex-auto-upgrade (0.35.1) noble; urgency=medium
+
+  * apt_config also configures /lists dir. Should fix apt cache being erased
+  * lliurex.gva.es is also a valid candidate url 
+
+ -- Hector Garcia Huerta <hectorgh@gmail.com>  Mon, 30 Nov 2026 12:18:31 +0100
+
 lliurex-auto-upgrade (0.35) noble; urgency=medium
 
   * First unattended upgrades public release 
