@@ -1,0 +1,10 @@
+[Unit]
+Description=Device tags for autoupgrades
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/lliurex-autotags-devices
+ExecStop=/bin/true
+
+[Install]
+WantedBy=default.target

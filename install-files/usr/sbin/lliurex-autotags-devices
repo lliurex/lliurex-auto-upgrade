@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+
+# SPDX-FileCopyrightText: 2026 Enrique M.G. <quique@necos.es>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import os
+import sys
+import glob
+import subprocess
+import pathlib
+import re
+
+RUN_TAGS_DIR = "/run/lliurex-auto-upgrade/tags/"
+
+tags = []
+model = "unknown"
+
+def clear_tags():
+	for path in (glob.glob(RUN_TAGS_DIR+"devices.*")):
+		os.remove(path)
+
+def read_line(path):
+	f = open(path,"r")
+	data = f.readlines()
+	f.close()
+
+	if len(data) > 0:
+		return data[0].strip()
+
+	return ""
+
+def tag_devices():
+	pci = pathlib.Path("/sys/bus/pci/devices")
+	for d in pci.iterdir():
+		if d.is_dir():
+			vendor = d / "vendor"
+			if not vendor.exists():
+				continue
+
+			vendor_data = read_line(vendor).replace("0x","")
+
+			device = d / "device"
+
+			if not device.exists():
+				continue
+
+			device_data = read_line(device).replace("0x","")
+
+			tags.append("devices.pci.{0}.{1}".format(vendor_data,device_data))
+
+
+	usb = pathlib.Path("/sys/bus/usb/devices")
+	for d in usb.iterdir():
+		if d.is_dir():
+			vendor = d / "idVendor"
+			if not vendor.exists():
+				continue
+
+			vendor_data = read_line(vendor)
+
+			product = d / "idProduct"
+
+			if not product.exists():
+				continue
+
+			product_data = read_line(product)
+
+			tags.append("devices.usb.{0}.{1}".format(vendor_data,product_data))
+
+if __name__=="__main__":
+	if (not os.path.exists(RUN_TAGS_DIR)):
+		p = pathlib.Path(RUN_TAGS_DIR)
+		p.mkdir(parents = True)
+
+	clear_tags()
+	tag_devices()
+
+	for tag in tags:
+		p = pathlib.Path(RUN_TAGS_DIR+tag)
+		p.touch()
