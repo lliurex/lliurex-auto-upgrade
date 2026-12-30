@@ -28,7 +28,7 @@ SYS_ADDRESS_FAMILY_HW = 17
 SYS_ADDRESS_FAMILY_IP4 = 2
 
 
-def tag_gva_networks():
+def tag_gva_networks(gateway_ip):
 	# The selected host names resolve to different
 	# private IPs depending on the internal network
 
@@ -110,6 +110,9 @@ def tag_gva_networks():
 
 	if ( not gva_net_detected ):
 		tags.append(NOGVA_LABEL)
+	else:
+		tags.append(f"network.gva-gateway.{gateway_ip}")
+
 
 def clear_tags():
 	for path in (glob.glob(TAGS_DIR+"network.*")):
@@ -161,7 +164,9 @@ if __name__=="__main__":
 					tags.append("network.ipv4.{0}.{1}.{2}.{3}".format(ip4.packed[0],ip4.packed[1],ip4.packed[2],ip4.packed[3]))
 
 		if (edupals.network.get_default_gateway()):
-			tag_gva_networks()
+			gateway_ip = edupals.network.get_default_gateway()[1]
+			tags.append(f"network.gateway.{gateway_ip}")
+			tag_gva_networks(gateway_ip)
 
 		release(lock_fd)
 
